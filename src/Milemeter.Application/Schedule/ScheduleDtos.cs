@@ -2,7 +2,7 @@ using Milemeter.Domain.Enums;
 
 namespace Milemeter.Application.Schedule;
 
-public sealed record ScheduleDto(Guid CarId, int CurrentKm, bool HasSchedule, List<ScheduleItemDto> Items);
+public sealed record ScheduleDto(Guid CarId, int CurrentKm, bool Estimated, bool HasSchedule, List<ScheduleItemDto> Items);
 
 public sealed record ScheduleItemDto(
     string PartCode,

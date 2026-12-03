@@ -1,5 +1,6 @@
 using Milemeter.Application.Abstractions;
 using Milemeter.Application.Common;
+using Milemeter.Application.Km;
 using Milemeter.Domain.Entities;
 
 namespace Milemeter.Application.Schedule;
@@ -9,6 +10,7 @@ public class ScheduleService(
     ICarPartRepository carParts,
     IServiceRecordRepository serviceRecords,
     ICatalogRepository catalog,
+    CarKmLoader loader,
     IUnitOfWork uow,
     TimeProvider time)
 {
@@ -23,10 +25,17 @@ public class ScheduleService(
         if (car is null)
             return null;
 
+        var carKm = await loader.LoadAsync(car, ct);
         var snapshot = await catalog.GetAsync(ct);
         var states = await carParts.ListForCarAsync(carId, ct);
-        var result = ScheduleCalculator.Compute(car, snapshot, states, car.CurrentKm, Today());
-        return new ScheduleDto(car.Id, car.CurrentKm, result.HasSchedule, result.Items.Select(ToItemDto).ToList());
+        var total = carKm.State.KmForSchedule;
+        var result = ScheduleCalculator.Compute(car, snapshot, states, total, carKm.Today);
+        return new ScheduleDto(
+            car.Id,
+            carKm.ReadingNow(total),
+            carKm.State.EstimatedKm is not null,
+            result.HasSchedule,
+            result.Items.Select(i => ToItemDto(i, carKm)).ToList());
     }
 
     public async Task<ScheduleCommandResult> SetLastChangeAsync(
@@ -39,13 +48,19 @@ public class ScheduleService(
         if (!await PartExistsAsync(partCode, ct))
             return new ScheduleCommandResult.UnknownPart(partCode);
 
+        var carKm = await loader.LoadAsync(car, ct);
+        int? total = null;
         if (!request.Unknown)
         {
             var errors = new Dictionary<string, string[]>();
             if (request.Km is null && request.Date is null)
                 errors["km"] = ["km or date is required"];
-            else if (request.Km is int km && (km < 0 || km > car.CurrentKm))
-                errors["km"] = [$"must be between 0 and {car.CurrentKm}."];
+            else if (request.Km is int reading)
+            {
+                total = Odometer.ToTotal(reading, request.Date ?? carKm.Today, carKm.Resets);
+                if (reading < 0 || total > carKm.State.CurrentTotalKm)
+                    errors["km"] = [$"must be between 0 and {carKm.ReadingNow(carKm.State.CurrentTotalKm)}."];
+            }
             if (request.Date is DateOnly date && date > Today())
                 errors["date"] = ["must not be in the future."];
 
@@ -63,7 +78,7 @@ public class ScheduleService(
         else
         {
             state.Unknown = false;
-            state.LastChangedKm = request.Km;
+            state.LastChangedKm = total;
             state.LastChangedOn = request.Date;
         }
 
@@ -122,6 +137,7 @@ public class ScheduleService(
         if (car is null)
             return new ScheduleCommandResult.NotFound();
 
+        var carKm = await loader.LoadAsync(car, ct);
         var parts = request.Parts ?? [];
         var errors = new Dictionary<string, string[]>();
         if (parts.Count == 0)
@@ -145,13 +161,14 @@ public class ScheduleService(
         if (request.Date > Today())
             return new ScheduleCommandResult.Problem("service_date_in_future", "The service date cannot be in the future.");
 
-        if (request.Km < 0 || request.Km > car.CurrentKm)
+        var total = Odometer.ToTotal(request.Km, request.Date, carKm.Resets);
+        if (request.Km < 0 || total > carKm.State.CurrentTotalKm)
             return OutOfRange();
 
         foreach (var code in parts)
         {
             var state = await carParts.GetAsync(carId, code, ct);
-            if (state?.LastChangedKm is int previous && request.Km < previous)
+            if (state?.LastChangedKm is int previous && total < previous)
                 return OutOfRange();
         }
 
@@ -160,7 +177,7 @@ public class ScheduleService(
         foreach (var code in parts)
         {
             var state = await GetOrAddAsync(carId, code, ct);
-            state.LastChangedKm = request.Km;
+            state.LastChangedKm = total;
             state.LastChangedOn = request.Date;
             state.Unknown = false;
 
@@ -169,7 +186,7 @@ public class ScheduleService(
                 CarId = carId,
                 PartCode = code,
                 ChangedOn = request.Date,
-                Km = request.Km,
+                Km = total,
                 CreatedAtUtc = now,
             };
             serviceRecords.Add(record);
@@ -177,7 +194,7 @@ public class ScheduleService(
         }
 
         await uow.SaveChangesAsync(ct);
-        return new ScheduleCommandResult.Recorded(records.Select(ToServiceDto).ToList());
+        return new ScheduleCommandResult.Recorded(records.Select(r => ToServiceDto(r, carKm)).ToList());
     }
 
     public async Task<List<ServiceRecordDto>?> ListServicesAsync(Guid userId, Guid carId, CancellationToken ct)
@@ -186,8 +203,9 @@ public class ScheduleService(
         if (car is null)
             return null;
 
+        var carKm = await loader.LoadAsync(car, ct);
         var records = await serviceRecords.ListForCarAsync(carId, ct);
-        return records.Select(ToServiceDto).ToList();
+        return records.Select(r => ToServiceDto(r, carKm)).ToList();
     }
 
     public async Task<List<UnmatchedCarDto>> UnmatchedCarsAsync(CancellationToken ct)
@@ -234,13 +252,16 @@ public class ScheduleService(
         return state;
     }
 
-    private static ScheduleItemDto ToItemDto(ScheduleItem i) => new(
+    private static ScheduleItemDto ToItemDto(ScheduleItem i, CarKm carKm) => new(
         i.PartCode, i.NameAr, i.NameEn, i.Safety,
         i.IntervalKm, i.IntervalMonths, i.RecommendedKm, i.RecommendedMonths, i.HasUserInterval,
         i.Source, i.Unconfirmed,
-        i.LastChangedKm, i.LastChangedOn, i.Unknown,
+        i.LastChangedKm is int lastTotal ? (int?)carKm.ReadingAt(lastTotal, i.LastChangedOn ?? carKm.Today) : null,
+        i.LastChangedOn, i.Unknown,
         i.Status.ToString(),
-        i.NextDueKm, i.NextDueOn, i.RemainingKm, i.RemainingDays);
+        i.NextDueKm is int nextTotal ? (int?)carKm.ReadingNow(nextTotal) : null,
+        i.NextDueOn, i.RemainingKm, i.RemainingDays);
 
-    private static ServiceRecordDto ToServiceDto(ServiceRecord r) => new(r.Id, r.PartCode, r.ChangedOn, r.Km);
+    private static ServiceRecordDto ToServiceDto(ServiceRecord r, CarKm carKm) =>
+        new(r.Id, r.PartCode, r.ChangedOn, carKm.ReadingAt(r.Km, r.ChangedOn));
 }
