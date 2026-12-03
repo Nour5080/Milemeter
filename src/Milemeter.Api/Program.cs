@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Milemeter.Api.Auth;
 using Milemeter.Api.Data;
 using Milemeter.Api.Email;
 using System.Text.Json.Serialization;
@@ -9,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.Configure<OtpOptions>(builder.Configuration.GetSection("Otp"));
+builder.Services.AddScoped<OtpService>();
 var emailPassword = builder.Configuration["Email:Password"];
 if (!string.IsNullOrEmpty(emailPassword))
 {
