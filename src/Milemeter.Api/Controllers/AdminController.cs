@@ -2,14 +2,21 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Milemeter.Api.Common;
 using Milemeter.Application.Catalog;
+using Milemeter.Application.Schedule;
 
 namespace Milemeter.Api.Controllers;
 
 [ApiController]
 [Route("api/admin")]
 [Authorize(Policy = "Admin")]
-public class AdminController(CatalogService catalog) : ControllerBase
+public class AdminController(CatalogService catalog, ScheduleService schedule) : ControllerBase
 {
+    [HttpGet("unmatched-cars")]
+    public async Task<IActionResult> GetUnmatchedCars(CancellationToken ct)
+    {
+        return Ok(await schedule.UnmatchedCarsAsync(ct));
+    }
+
     [HttpGet("catalog")]
     public async Task<IActionResult> GetCatalog(CancellationToken ct)
     {
