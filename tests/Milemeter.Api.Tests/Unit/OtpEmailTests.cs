@@ -1,6 +1,6 @@
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
-using Milemeter.Api.Email;
+using Milemeter.Infrastructure.Email;
 using Xunit;
 
 namespace Milemeter.Api.Tests.Unit;

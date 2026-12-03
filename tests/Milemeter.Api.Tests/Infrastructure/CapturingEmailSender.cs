@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Milemeter.Api.Email;
+using Milemeter.Infrastructure.Email;
 
 namespace Milemeter.Api.Tests.Infrastructure;
 

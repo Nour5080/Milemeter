@@ -4,7 +4,7 @@ using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace Milemeter.Api.Email;
+namespace Milemeter.Infrastructure.Email;
 
 public class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender
 {

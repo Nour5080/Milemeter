@@ -10,7 +10,6 @@ using Milemeter.Application;
 using Milemeter.Infrastructure;
 using Milemeter.Infrastructure.Persistence;
 using Milemeter.Domain.Entities;
-using Milemeter.Api.Email;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -20,10 +19,6 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
-builder.Services.Configure<OtpOptions>(builder.Configuration.GetSection("Otp"));
-builder.Services.AddScoped<OtpService>();
-
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 if (string.IsNullOrEmpty(builder.Configuration["Jwt:SigningKey"]))
     throw new InvalidOperationException("Jwt:SigningKey is not configured.");
@@ -86,21 +81,6 @@ builder.Services.AddRateLimiter(o =>
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(10) }));
 });
-var emailPassword = builder.Configuration["Email:Password"];
-if (!string.IsNullOrEmpty(emailPassword))
-{
-    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
-}
-else if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
-{
-    // Testing: the integration factory replaces this with a capturing sender.
-    builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
-}
-else
-{
-    throw new InvalidOperationException("Email:Password is not configured. Set it with dotnet user-secrets or an environment variable.");
-}
-
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddProblemDetails();

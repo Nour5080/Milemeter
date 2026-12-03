@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Milemeter.Api.Auth;
+using Milemeter.Application.Auth;
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
 using Milemeter.Api.Tests.Infrastructure;

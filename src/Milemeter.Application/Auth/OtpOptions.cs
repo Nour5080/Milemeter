@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Auth;
+namespace Milemeter.Application.Auth;
 
 public class OtpOptions
 {

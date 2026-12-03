@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Milemeter.Application.Abstractions;
+using Milemeter.Infrastructure.Email;
 using Milemeter.Infrastructure.Persistence;
 
 namespace Milemeter.Infrastructure;
@@ -16,6 +17,25 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ICarRepository, CarRepository>();
         services.AddScoped<IOtpCodeRepository, OtpCodeRepository>();
+
+        services.Configure<EmailOptions>(configuration.GetSection("Email"));
+        services.AddSingleton<IOtpMailer, OtpMailer>();
+
+        var emailPassword = configuration["Email:Password"];
+        if (!string.IsNullOrEmpty(emailPassword))
+        {
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
+        else if (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
+        {
+            // Testing: the integration factory replaces this with a capturing sender.
+            services.AddSingleton<IEmailSender, LogEmailSender>();
+        }
+        else
+        {
+            throw new InvalidOperationException("Email:Password is not configured. Set it with dotnet user-secrets or an environment variable.");
+        }
+
         return services;
     }
 }

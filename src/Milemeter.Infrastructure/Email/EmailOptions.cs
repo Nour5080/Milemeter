@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Email;
+namespace Milemeter.Infrastructure.Email;
 
 public class EmailOptions
 {

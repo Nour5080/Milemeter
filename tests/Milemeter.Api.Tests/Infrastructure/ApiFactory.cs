@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Milemeter.Infrastructure.Persistence;
-using Milemeter.Api.Email;
+using Milemeter.Infrastructure.Email;
 using Xunit;
 
 namespace Milemeter.Api.Tests.Infrastructure;

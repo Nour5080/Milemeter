@@ -2,7 +2,7 @@ using System.Globalization;
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
 
-namespace Milemeter.Api.Email;
+namespace Milemeter.Infrastructure.Email;
 
 public static class OtpEmail
 {

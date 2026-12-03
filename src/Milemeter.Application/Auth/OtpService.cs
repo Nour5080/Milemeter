@@ -1,13 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Milemeter.Infrastructure.Persistence;
+using Milemeter.Application.Abstractions;
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
-using Milemeter.Api.Email;
 
-namespace Milemeter.Api.Auth;
+namespace Milemeter.Application.Auth;
 
 public abstract record OtpSendResult
 {
@@ -26,22 +25,25 @@ public abstract record OtpCheckResult
 
 public class OtpService
 {
-    private readonly AppDbContext _db;
-    private readonly IEmailSender _email;
+    private readonly IOtpCodeRepository _codes;
+    private readonly IUnitOfWork _uow;
+    private readonly IOtpMailer _mailer;
     private readonly OtpOptions _options;
     private readonly TimeProvider _time;
     private readonly ILogger<OtpService> _logger;
     private readonly byte[] _hashKey;
 
     public OtpService(
-        AppDbContext db,
-        IEmailSender email,
+        IOtpCodeRepository codes,
+        IUnitOfWork uow,
+        IOtpMailer mailer,
         IOptions<OtpOptions> options,
         TimeProvider time,
         ILogger<OtpService> logger)
     {
-        _db = db;
-        _email = email;
+        _codes = codes;
+        _uow = uow;
+        _mailer = mailer;
         _options = options.Value;
         _time = time;
         _logger = logger;
@@ -55,7 +57,7 @@ public class OtpService
     public async Task<OtpSendResult> SendAsync(User user, OtpPurpose purpose, CancellationToken ct)
     {
         var now = _time.GetUtcNow();
-        var row = await _db.OtpCodes.SingleOrDefaultAsync(o => o.UserId == user.Id && o.Purpose == purpose, ct);
+        var row = await _codes.GetAsync(user.Id, purpose, ct);
         var cooldown = TimeSpan.FromSeconds(_options.ResendCooldownSeconds);
 
         if (row is not null && now < row.SentAtUtc + cooldown)
@@ -69,7 +71,7 @@ public class OtpService
 
         try
         {
-            await _email.SendAsync(OtpEmail.Build(user.Email, code, purpose, expires), ct);
+            await _mailer.SendAsync(user.Email, code, purpose, expires, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -87,7 +89,7 @@ public class OtpService
                 SentAtUtc = now,
                 ExpiresAtUtc = expires,
             };
-            _db.OtpCodes.Add(row);
+            _codes.Add(row);
         }
         else
         {
@@ -98,13 +100,13 @@ public class OtpService
             row.ConsumedAtUtc = null;
         }
 
-        await _db.SaveChangesAsync(ct);
+        await _uow.SaveChangesAsync(ct);
         return new OtpSendResult.Sent();
     }
 
     public async Task<OtpCheckResult> CheckAsync(User user, OtpPurpose purpose, string code)
     {
-        var row = await _db.OtpCodes.SingleOrDefaultAsync(o => o.UserId == user.Id && o.Purpose == purpose);
+        var row = await _codes.GetAsync(user.Id, purpose, CancellationToken.None);
         if (row is null || row.ConsumedAtUtc is not null)
             return new OtpCheckResult.Invalid(0);
 
@@ -124,7 +126,7 @@ public class OtpService
         if (!matches)
         {
             row.FailedAttempts++;
-            await _db.SaveChangesAsync();
+            await _uow.SaveChangesAsync(CancellationToken.None);
 
             return row.FailedAttempts >= _options.MaxAttempts
                 ? new OtpCheckResult.Locked()
@@ -132,7 +134,7 @@ public class OtpService
         }
 
         row.ConsumedAtUtc = now;
-        await _db.SaveChangesAsync();
+        await _uow.SaveChangesAsync(CancellationToken.None);
         return new OtpCheckResult.Valid();
     }
 

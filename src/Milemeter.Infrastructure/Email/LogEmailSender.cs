@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Milemeter.Api.Email;
+namespace Milemeter.Infrastructure.Email;
 
 public class LogEmailSender(ILogger<LogEmailSender> logger) : IEmailSender
 {
