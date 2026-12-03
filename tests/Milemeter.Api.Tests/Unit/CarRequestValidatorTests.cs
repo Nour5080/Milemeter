@@ -1,4 +1,4 @@
-using Milemeter.Api.Cars;
+using Milemeter.Application.Cars;
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
 

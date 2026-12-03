@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Milemeter.Application.Accounts;
 using Milemeter.Application.Auth;
+using Milemeter.Application.Cars;
 
 namespace Milemeter.Application;
 
@@ -13,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<OtpService>();
         services.AddScoped<AuthService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<CarService>();
         return services;
     }
 }

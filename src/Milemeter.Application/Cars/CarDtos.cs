@@ -1,7 +1,7 @@
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
 
-namespace Milemeter.Api.Cars;
+namespace Milemeter.Application.Cars;
 
 public sealed record CarRequest(
     string? Make,
