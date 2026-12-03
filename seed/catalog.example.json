@@ -1,0 +1,54 @@
+{
+  "parts": [
+    { "code": "engine_oil", "nameAr": "زيت المحرك", "nameEn": "Engine oil", "safety": false },
+    { "code": "oil_filter", "nameAr": "فلتر الزيت", "nameEn": "Oil filter", "safety": false },
+    { "code": "air_filter", "nameAr": "فلتر الهواء", "nameEn": "Air filter", "safety": false },
+    { "code": "cabin_filter", "nameAr": "فلتر المكيف", "nameEn": "Cabin filter", "safety": false },
+    { "code": "spark_plugs", "nameAr": "شمعات الإشعال", "nameEn": "Spark plugs", "safety": true },
+    { "code": "timing_belt", "nameAr": "سير التوقيت", "nameEn": "Timing belt", "safety": true },
+    { "code": "brake_pads", "nameAr": "تيل الفرامل", "nameEn": "Brake pads", "safety": true },
+    { "code": "brake_fluid", "nameAr": "زيت الفرامل", "nameEn": "Brake fluid", "safety": true },
+    { "code": "coolant", "nameAr": "سائل التبريد", "nameEn": "Coolant", "safety": false },
+    { "code": "transmission_fluid", "nameAr": "زيت ناقل الحركة", "nameEn": "Transmission fluid", "safety": false },
+    { "code": "cvt_fluid", "nameAr": "زيت ناقل CVT", "nameEn": "CVT fluid", "safety": false },
+    { "code": "manual_gear_oil", "nameAr": "زيت علبة السرعات", "nameEn": "Manual gear oil", "safety": false }
+  ],
+  "factKeys": [
+    { "key": "timingDrive", "values": ["belt", "chain"], "conservative": "belt" }
+  ],
+  "baseSchedules": [
+    {
+      "fuelType": "Petrol",
+      "part": "timing_belt",
+      "km": 60000,
+      "months": 48,
+      "when": { "fact": "timingDrive", "equals": "belt" },
+      "source": "EXAMPLE - replace with a real source"
+    }
+  ],
+  "modelFacts": [
+    {
+      "make": "Hyundai",
+      "model": "Elantra",
+      "yearFrom": 2011,
+      "yearTo": 2016,
+      "engineCc": 1600,
+      "key": "timingDrive",
+      "value": "chain",
+      "source": "EXAMPLE - replace with a real source"
+    }
+  ],
+  "modelOverrides": [
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "yearFrom": 2014,
+      "yearTo": 2019,
+      "engineCc": null,
+      "part": "engine_oil",
+      "km": 10000,
+      "months": null,
+      "source": "EXAMPLE - replace with a real source"
+    }
+  ]
+}

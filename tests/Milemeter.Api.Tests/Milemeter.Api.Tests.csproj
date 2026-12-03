@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\Milemeter.Api\Milemeter.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\seed\catalog.example.json" Link="seed\catalog.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

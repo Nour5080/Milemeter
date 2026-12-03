@@ -35,6 +35,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         });
     }
 
+    public Task MakeAdminAsync(string email)
+    {
+        var normalized = Milemeter.Application.Common.Emails.Normalize(email);
+        return WithDbAsync(async db =>
+        {
+            var user = await db.Users.SingleAsync(u => u.Email == normalized);
+            user.IsAdmin = true;
+            await db.SaveChangesAsync();
+        });
+    }
+
     public async Task<T> WithDbAsync<T>(Func<AppDbContext, Task<T>> work)
     {
         using var scope = Services.CreateScope();
