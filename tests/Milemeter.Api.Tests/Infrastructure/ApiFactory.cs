@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Milemeter.Api.Data;
+using Milemeter.Api.Email;
 using Xunit;
 
 namespace Milemeter.Api.Tests.Infrastructure;
@@ -13,6 +14,8 @@ namespace Milemeter.Api.Tests.Infrastructure;
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
+
+    public CapturingEmailSender Emails { get; } = new();
 
     public string ConnectionString { get; } =
         $"Server=(localdb)\\MSSQLLocalDB;Database=Milemeter_Test_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True";
@@ -27,6 +30,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
         });
     }
 
