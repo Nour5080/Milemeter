@@ -9,6 +9,9 @@ public class CarRepository(AppDbContext db) : ICarRepository
     public Task<List<Car>> ListForUserAsync(Guid userId, CancellationToken ct) =>
         db.Cars.Where(c => c.UserId == userId).OrderBy(c => c.CreatedAtUtc).ToListAsync(ct);
 
+    public Task<List<Car>> ListAllAsync(CancellationToken ct) =>
+        db.Cars.OrderBy(c => c.CreatedAtUtc).ToListAsync(ct);
+
     public Task<Car?> GetForUserAsync(Guid userId, Guid carId, CancellationToken ct) =>
         db.Cars.FirstOrDefaultAsync(c => c.Id == carId && c.UserId == userId, ct);
 
