@@ -1,15 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Milemeter.Api.Auth;
 using Milemeter.Application;
+using Milemeter.Application.Abstractions;
 using Milemeter.Infrastructure;
-using Milemeter.Infrastructure.Persistence;
-using Milemeter.Domain.Entities;
+using Milemeter.Infrastructure.Security;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -19,11 +16,6 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-if (string.IsNullOrEmpty(builder.Configuration["Jwt:SigningKey"]))
-    throw new InvalidOperationException("Jwt:SigningKey is not configured.");
-builder.Services.AddSingleton<TokenService>();
-builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
@@ -55,7 +47,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         {
             OnTokenValidated = async ctx =>
             {
-                var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var users = ctx.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
                 var sub = ctx.Principal?.FindFirst("sub")?.Value;
                 var stamp = ctx.Principal?.FindFirst("stamp")?.Value;
                 if (!Guid.TryParse(sub, out var id))
@@ -64,7 +56,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
                     return;
                 }
 
-                var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id);
+                var user = await users.GetByIdAsync(id, ctx.HttpContext.RequestAborted);
                 if (user is null || user.SecurityStamp != stamp)
                     ctx.Fail("revoked");
             },

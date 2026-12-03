@@ -23,6 +23,23 @@ public class RegisterVerifyLoginTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task Register_race_on_same_email_returns_409_for_one()
+    {
+        var client = factory.CreateClient();
+        var body = new { email = NewEmail(), password = "Passw0rd!" };
+
+        var r = await Task.WhenAll(
+            client.PostAsJsonAsync("/api/auth/register", body),
+            client.PostAsJsonAsync("/api/auth/register", body));
+
+        var statuses = r.Select(x => x.StatusCode).OrderBy(s => (int)s).ToArray();
+        Assert.Equal(new[] { HttpStatusCode.Created, HttpStatusCode.Conflict }, statuses);
+
+        var conflict = r.Single(x => x.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("email_taken", (await conflict.ReadJsonAsync()).GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Register_normalises_email_and_rejects_duplicate()
     {
         var client = factory.CreateClient();

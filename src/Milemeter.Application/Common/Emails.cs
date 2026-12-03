@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Common;
+namespace Milemeter.Application.Common;
 
 public static class Emails
 {

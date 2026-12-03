@@ -1,4 +1,4 @@
-using Milemeter.Api.Auth;
+using Milemeter.Application.Auth;
 
 namespace Milemeter.Api.Tests.Unit;
 

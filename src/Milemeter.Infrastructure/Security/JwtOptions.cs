@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Auth;
+namespace Milemeter.Infrastructure.Security;
 
 public class JwtOptions
 {

@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Milemeter.Api.Account;
+namespace Milemeter.Api.Contracts;
 
 public sealed record DeleteAccountRequest([Required] string Password);

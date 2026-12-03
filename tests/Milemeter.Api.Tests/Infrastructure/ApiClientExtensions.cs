@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Milemeter.Api.Common;
+using Milemeter.Application.Common;
 using Xunit;
 
 namespace Milemeter.Api.Tests.Infrastructure;

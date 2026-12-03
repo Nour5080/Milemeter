@@ -2,11 +2,13 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Milemeter.Application.Abstractions;
+using Milemeter.Application.Auth;
 using Milemeter.Domain.Entities;
 
-namespace Milemeter.Api.Auth;
+namespace Milemeter.Infrastructure.Security;
 
-public class TokenService(IOptions<JwtOptions> options, TimeProvider time)
+public class JwtTokenIssuer(IOptions<JwtOptions> options, TimeProvider time) : ITokenIssuer
 {
     private readonly JwtOptions _options = options.Value;
 
