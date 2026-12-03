@@ -123,6 +123,38 @@ namespace Milemeter.Infrastructure.Persistence.Migrations
                     b.ToTable("FactKeys");
                 });
 
+            modelBuilder.Entity("Milemeter.Domain.Entities.FuelLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CarId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("FullTank")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Liters")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("TotalKm")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.ToTable("FuelLogs");
+                });
+
             modelBuilder.Entity("Milemeter.Domain.Entities.ModelFact", b =>
                 {
                     b.Property<Guid>("Id")
@@ -212,6 +244,34 @@ namespace Milemeter.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ModelOverrides");
+                });
+
+            modelBuilder.Entity("Milemeter.Domain.Entities.OdometerReset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CarId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("NewReading")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Offset")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.ToTable("OdometerResets");
                 });
 
             modelBuilder.Entity("Milemeter.Domain.Entities.OtpCode", b =>
@@ -403,6 +463,24 @@ namespace Milemeter.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Milemeter.Domain.Entities.CarPart", b =>
+                {
+                    b.HasOne("Milemeter.Domain.Entities.Car", null)
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Milemeter.Domain.Entities.FuelLog", b =>
+                {
+                    b.HasOne("Milemeter.Domain.Entities.Car", null)
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Milemeter.Domain.Entities.OdometerReset", b =>
                 {
                     b.HasOne("Milemeter.Domain.Entities.Car", null)
                         .WithMany()

@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<ICarPartRepository, CarPartRepository>();
         services.AddScoped<IServiceRecordRepository, ServiceRecordRepository>();
+        services.AddScoped<IFuelLogRepository, FuelLogRepository>();
+        services.AddScoped<IOdometerResetRepository, OdometerResetRepository>();
 
         services.Configure<EmailOptions>(configuration.GetSection("Email"));
         services.AddSingleton<IOtpMailer, OtpMailer>();

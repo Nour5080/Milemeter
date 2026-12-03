@@ -16,6 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ModelOverride> ModelOverrides => Set<ModelOverride>();
     public DbSet<CarPart> CarParts => Set<CarPart>();
     public DbSet<ServiceRecord> ServiceRecords => Set<ServiceRecord>();
+    public DbSet<FuelLog> FuelLogs => Set<FuelLog>();
+    public DbSet<OdometerReset> OdometerResets => Set<OdometerReset>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -91,6 +93,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(s => s.PartCode).HasMaxLength(40);
             e.HasOne<Car>().WithMany().HasForeignKey(s => s.CarId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FuelLog>(e =>
+        {
+            e.Property(f => f.Liters).HasPrecision(6, 2);
+            e.HasOne<Car>().WithMany().HasForeignKey(f => f.CarId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OdometerReset>(e =>
+        {
+            e.HasOne<Car>().WithMany().HasForeignKey(r => r.CarId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OtpCode>(e =>
