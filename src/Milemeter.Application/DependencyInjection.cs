@@ -4,6 +4,7 @@ using Milemeter.Application.Accounts;
 using Milemeter.Application.Auth;
 using Milemeter.Application.Cars;
 using Milemeter.Application.Catalog;
+using Milemeter.Application.Km;
 using Milemeter.Application.Schedule;
 
 namespace Milemeter.Application;
@@ -19,6 +20,8 @@ public static class DependencyInjection
         services.AddScoped<CarService>();
         services.AddScoped<CatalogService>();
         services.AddScoped<ScheduleService>();
+        services.AddScoped<CarKmLoader>();
+        services.AddScoped<FuelService>();
         return services;
     }
 }
