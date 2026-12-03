@@ -1,10 +1,10 @@
 {
   "parts": [
-    { "code": "engine_oil", "nameAr": "زيت المحرك", "nameEn": "Engine oil", "safety": false },
+    { "code": "engine_oil", "nameAr": "زيت المحرك", "nameEn": "Engine oil", "safety": true },
     { "code": "oil_filter", "nameAr": "فلتر الزيت", "nameEn": "Oil filter", "safety": false },
     { "code": "air_filter", "nameAr": "فلتر الهواء", "nameEn": "Air filter", "safety": false },
     { "code": "cabin_filter", "nameAr": "فلتر المكيف", "nameEn": "Cabin filter", "safety": false },
-    { "code": "spark_plugs", "nameAr": "شمعات الإشعال", "nameEn": "Spark plugs", "safety": true },
+    { "code": "spark_plugs", "nameAr": "شمعات الإشعال", "nameEn": "Spark plugs", "safety": false },
     { "code": "timing_belt", "nameAr": "سير التوقيت", "nameEn": "Timing belt", "safety": true },
     { "code": "brake_pads", "nameAr": "تيل الفرامل", "nameEn": "Brake pads", "safety": true },
     { "code": "brake_fluid", "nameAr": "زيت الفرامل", "nameEn": "Brake fluid", "safety": true },
