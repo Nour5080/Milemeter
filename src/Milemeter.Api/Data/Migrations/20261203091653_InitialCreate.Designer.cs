@@ -25,7 +25,7 @@ namespace Milemeter.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.Car", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.Car", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -76,7 +76,7 @@ namespace Milemeter.Api.Data.Migrations
                     b.ToTable("Cars");
                 });
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.OtpCode", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.OtpCode", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -115,7 +115,7 @@ namespace Milemeter.Api.Data.Migrations
                     b.ToTable("OtpCodes");
                 });
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.User", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -149,9 +149,9 @@ namespace Milemeter.Api.Data.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.Car", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.Car", b =>
                 {
-                    b.HasOne("Milemeter.Api.Data.Entities.User", "User")
+                    b.HasOne("Milemeter.Domain.Entities.User", "User")
                         .WithMany("Cars")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -160,9 +160,9 @@ namespace Milemeter.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.OtpCode", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.OtpCode", b =>
                 {
-                    b.HasOne("Milemeter.Api.Data.Entities.User", "User")
+                    b.HasOne("Milemeter.Domain.Entities.User", "User")
                         .WithMany("Otps")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -171,7 +171,7 @@ namespace Milemeter.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Milemeter.Api.Data.Entities.User", b =>
+            modelBuilder.Entity("Milemeter.Domain.Entities.User", b =>
                 {
                     b.Navigation("Cars");
 

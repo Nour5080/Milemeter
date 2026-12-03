@@ -1,4 +1,5 @@
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
+using Milemeter.Domain.Enums;
 using Milemeter.Api.Email;
 using Xunit;
 

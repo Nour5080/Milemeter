@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Milemeter.Api.Common;
 using Milemeter.Api.Data;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
+using Milemeter.Domain.Enums;
 
 namespace Milemeter.Api.Auth;
 

@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Data.Entities;
+namespace Milemeter.Domain.Enums;
 
 public enum FuelType
 {

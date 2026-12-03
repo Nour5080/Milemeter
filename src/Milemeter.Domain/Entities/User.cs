@@ -1,4 +1,4 @@
-namespace Milemeter.Api.Data.Entities;
+namespace Milemeter.Domain.Entities;
 
 public class User
 {
@@ -10,4 +10,16 @@ public class User
     public required DateTimeOffset CreatedAtUtc { get; set; }
     public List<Car> Cars { get; set; } = [];
     public List<OtpCode> Otps { get; set; } = [];
+
+    public void MarkEmailVerified()
+    {
+        EmailVerified = true;
+    }
+
+    public void SetNewPassword(string passwordHash)
+    {
+        PasswordHash = passwordHash;
+        EmailVerified = true;
+        SecurityStamp = Guid.NewGuid().ToString("N");
+    }
 }

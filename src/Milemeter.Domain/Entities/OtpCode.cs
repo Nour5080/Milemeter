@@ -1,4 +1,6 @@
-namespace Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Enums;
+
+namespace Milemeter.Domain.Entities;
 
 public class OtpCode
 {

@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
 
 namespace Milemeter.Api.Auth;
 

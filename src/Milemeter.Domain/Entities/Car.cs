@@ -1,4 +1,6 @@
-namespace Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Enums;
+
+namespace Milemeter.Domain.Entities;
 
 public class Car
 {
@@ -14,4 +16,6 @@ public class Car
     public required DateTimeOffset CreatedAtUtc { get; set; }
     public required DateTimeOffset UpdatedAtUtc { get; set; }
     public User User { get; set; } = null!;
+
+    public bool CanChangeKmTo(int km) => km >= CurrentKm;
 }

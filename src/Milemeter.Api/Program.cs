@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Milemeter.Api.Auth;
 using Milemeter.Api.Data;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
 using Milemeter.Api.Email;
 using System.Text;
 using System.Text.Json.Serialization;

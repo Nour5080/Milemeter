@@ -3,7 +3,8 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Milemeter.Api.Data;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
+using Milemeter.Domain.Enums;
 using Milemeter.Api.Email;
 
 namespace Milemeter.Api.Auth;

@@ -1,5 +1,6 @@
 using System.Globalization;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
+using Milemeter.Domain.Enums;
 
 namespace Milemeter.Api.Email;
 

@@ -1,5 +1,6 @@
 using Milemeter.Api.Cars;
-using Milemeter.Api.Data.Entities;
+using Milemeter.Domain.Entities;
+using Milemeter.Domain.Enums;
 
 namespace Milemeter.Api.Tests.Unit;
 
