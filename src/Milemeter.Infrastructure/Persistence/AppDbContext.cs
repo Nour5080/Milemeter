@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Milemeter.Domain.Entities;
 using Milemeter.Domain.Enums;
 
-namespace Milemeter.Api.Data;
+namespace Milemeter.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

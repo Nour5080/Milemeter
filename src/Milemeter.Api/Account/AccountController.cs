@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Milemeter.Api.Common;
-using Milemeter.Api.Data;
+using Milemeter.Infrastructure.Persistence;
 using Milemeter.Domain.Entities;
 
 namespace Milemeter.Api.Account;

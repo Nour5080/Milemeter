@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
-using Milemeter.Api.Data;
+using Milemeter.Infrastructure.Persistence;
 using Milemeter.Api.Email;
 using Xunit;
 

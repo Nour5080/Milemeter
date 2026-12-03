@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Milemeter.Api.Auth;
-using Milemeter.Api.Data;
+using Milemeter.Application;
+using Milemeter.Infrastructure;
+using Milemeter.Infrastructure.Persistence;
 using Milemeter.Domain.Entities;
 using Milemeter.Api.Email;
 using System.Text;
@@ -99,7 +101,8 @@ else
     throw new InvalidOperationException("Email:Password is not configured. Set it with dotnet user-secrets or an environment variable.");
 }
 
-builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
