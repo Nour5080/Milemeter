@@ -70,11 +70,11 @@ public class DatabaseTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(0, await factory.WithDbAsync(db => db.OtpCodes.CountAsync(o => o.UserId == userId)));
     }
 
-    private static User NewUser(string email) => new()
+    private User NewUser(string email) => new()
     {
         Email = email,
         PasswordHash = "hash",
         EmailVerified = false,
-        CreatedAtUtc = DateTimeOffset.UtcNow,
+        CreatedAtUtc = factory.Clock.GetUtcNow(),
     };
 }
